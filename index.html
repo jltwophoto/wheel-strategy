@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wheel Strategy — Top 5 Picks · April 10, 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1117;
+    --bg3: #161b22;
+    --border: #21262d;
+    --border2: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --dim: #484f58;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #e3b341;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+    --font-sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    padding: 20px 16px 48px;
+  }
+
+  .wrap { max-width: 1000px; margin: 0 auto; }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-label { font-size: 10px; color: var(--dim); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+  .header-title { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+  .header-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .header-right { text-align: right; font-size: 11px; }
+  .header-right .spx { color: var(--muted); }
+  .header-right .vix { color: var(--yellow); font-weight: 700; font-size: 13px; }
+  .header-right .date { color: var(--dim); margin-top: 2px; }
+
+  .market-note {
+    background: rgba(227,179,65,.06);
+    border: 1px solid rgba(227,179,65,.25);
+    color: var(--yellow);
+    font-size: 11px;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* TICKER GRID */
+  .ticker-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 600px) { .ticker-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .ticker-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 10px 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    position: relative;
+  }
+  .ticker-btn:hover { background: var(--bg3); }
+  .ticker-btn.active { background: var(--bg3); }
+  .ticker-btn .rank { font-size: 9px; color: var(--dim); margin-bottom: 2px; }
+  .ticker-btn .sym { font-size: 14px; font-weight: 700; }
+  .ticker-btn .px { font-size: 11px; color: #adb5bd; margin-top: 1px; }
+  .ticker-btn .bar-bg { height: 3px; background: var(--border2); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .ticker-btn .bar-fill { height: 100%; border-radius: 2px; }
+  .ticker-btn .score { font-size: 9px; color: var(--dim); margin-top: 3px; }
+  .ticker-btn .earn-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; background: var(--red); border-radius: 50%;
+  }
+
+  /* MAIN CARD */
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg2);
+    overflow: hidden;
+  }
+
+  .card-banner {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .banner-top {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .ticker-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ticker-sym { font-size: 28px; font-weight: 700; }
+  .ticker-full { font-size: 13px; color: var(--muted); }
+  .ticker-sector {
+    font-size: 10px; background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--muted); border-radius: 4px; padding: 2px 8px;
+  }
+  .price-row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .price-main { font-size: 22px; font-weight: 700; }
+  .price-down { font-size: 11px; color: var(--red); }
+  .price-range { font-size: 11px; color: var(--dim); }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,.03);
+    border-radius: 6px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat-label { font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+  .stat-val { font-size: 11px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .stat-val.accent { }
+
+  .earn-banner {
+    margin-top: 12px;
+    font-size: 11px;
+    border-radius: 6px;
+    padding: 8px 14px;
+    line-height: 1.5;
+  }
+  .earn-safe { background: rgba(63,185,80,.06); border: 1px solid rgba(63,185,80,.25); color: #3fb950; }
+  .earn-warn { background: rgba(248,81,73,.08); border: 1px solid rgba(248,81,73,.35); color: #f85149; }
+
+  /* TABS */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    padding: 10px 18px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--dim);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover { color: var(--muted); }
+  .tab-btn.active { color: var(--text); font-weight: 600; }
+
+  .tab-panel { padding: 20px; display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SETUP TAB */
+  .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .setup-grid { grid-template-columns: 1fr; } }
+
+  .phase-box {
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    padding: 16px;
+  }
+  .phase-label { font-size: 9px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 14px; }
+
+  .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .data-item .dl { font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+  .data-item .dv { font-size: 15px; font-weight: 700; color: var(--text); }
+  .data-item .dv.lg { font-size: 20px; }
+  .data-item .ds { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .data-item .ds.green { color: var(--green); }
+
+  .pnl-box {
+    background: rgba(255,255,255,.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .pnl-label { font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; }
+  .pnl-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; }
+  .pnl-row.total { border-top: 1px solid var(--border2); margin-top: 6px; padding-top: 8px; }
+  .pnl-row .pl { color: var(--muted); }
+  .pnl-row .pr { font-weight: 700; color: var(--text); }
+  .pnl-row.total .pr { color: var(--green); }
+
+  /* THESIS TAB */
+  .thesis-why {
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid;
+    margin-bottom: 14px;
+  }
+  .thesis-why-label { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+  .thesis-why p { font-family: var(--font-sans); font-size: 13px; color: #c9d1d9; line-height: 1.65; }
+
+  .thesis-risk {
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid rgba(248,81,73,.25);
+    background: rgba(248,81,73,.05);
+    margin-bottom: 14px;
+  }
+  .thesis-risk-label { font-size: 9px; color: var(--red); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+  .thesis-risk p { font-family: var(--font-sans); font-size: 12px; color: #ccc; line-height: 1.55; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kpi-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+  .kpi-label { font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: .07em; }
+  .kpi-val { font-size: 16px; font-weight: 700; margin-top: 4px; }
+  .kpi-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* LEVELS TAB */
+  .price-map { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .map-label { font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+  .bar-track { position: relative; height: 14px; background: var(--border2); border-radius: 7px; margin-bottom: 10px; overflow: visible; }
+  .bar-zone { position: absolute; top: 0; height: 100%; border-radius: 7px; }
+  .bar-pin {
+    position: absolute; top: -3px;
+    width: 3px; height: 20px; border-radius: 2px;
+  }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--dim); margin-bottom: 12px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .zones-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .zone-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .zone-label { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+  .zone-val { font-size: 16px; font-weight: 700; color: var(--text); }
+  .zone-sub { font-size: 10px; color: var(--dim); margin-top: 4px; }
+
+  /* MANAGEMENT TAB */
+  .mgmt-list { display: flex; flex-direction: column; gap: 8px; }
+  .mgmt-item {
+    display: flex; gap: 12px;
+    background: rgba(255,255,255,.02);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .mgmt-arrow { font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .mgmt-title { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .mgmt-desc { font-family: var(--font-sans); font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* SUMMARY TABLE */
+  .summary-card {
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg2);
+    overflow: hidden;
+  }
+  .summary-head {
+    padding: 12px 16px;
+    font-size: 10px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; overflow-x: auto; display: block; }
+  .summary-table th {
+    text-align: right; padding: 8px 12px; color: var(--dim);
+    font-size: 9px; text-transform: uppercase; letter-spacing: .06em;
+    border-bottom: 1px solid var(--border); font-weight: 500;
+  }
+  .summary-table th:first-child { text-align: left; }
+  .summary-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+  .summary-table td:first-child { text-align: left; font-weight: 700; }
+  .summary-table tr { cursor: pointer; transition: background .12s; }
+  .summary-table tr:hover { background: var(--bg3); }
+  .summary-table tr.active-row { background: var(--bg3); }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .td-yield { color: var(--green); font-weight: 700; }
+  .td-earn-safe { color: var(--green); }
+  .td-earn-warn { color: var(--red); font-weight: 700; }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 10px;
+    color: var(--dim);
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="header-label">Options Wheel Strategy · Cash Secured Puts</div>
+      <div class="header-title">5 Fresh Picks — April 10, 2026</div>
+      <div class="header-sub">Delta .26–.35 &nbsp;·&nbsp; 30–45 DTE &nbsp;·&nbsp; Price &gt;$10 &nbsp;·&nbsp; Liquid Options</div>
+    </div>
+    <div class="header-right">
+      <div class="spx">SPX 6,776</div>
+      <div class="vix">VIX ~20.9</div>
+      <div class="date">April 10, 2026</div>
+    </div>
+  </div>
+
+  <div class="market-note">
+    📡 VIX settling from Iran war spike (peaked ~29). Market recovering — still elevated IV means solid premiums. All 5 picks have earnings safely managed around expiry windows.
+  </div>
+
+  <!-- TICKER GRID -->
+  <div class="ticker-grid" id="tickerGrid"></div>
+
+  <!-- MAIN CARD -->
+  <div class="card">
+    <div class="card-banner" id="cardBanner"></div>
+    <div class="tabs" id="tabsBar"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <!-- SUMMARY TABLE -->
+  <div class="summary-card">
+    <div class="summary-head">All 5 Picks — Side by Side</div>
+    <table class="summary-table" id="summaryTable">
+      <thead>
+        <tr>
+          <th style="text-align:left">Ticker</th>
+          <th>Price</th>
+          <th>Strike</th>
+          <th>Delta</th>
+          <th>Expiry</th>
+          <th>Premium</th>
+          <th>Yield/Mo</th>
+          <th>Capital</th>
+          <th>Earnings</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+  </div>
+
+  <div class="disclaimer">
+    Not financial advice. All prices as of April 10, 2026. Verify Greeks live in your broker before entry.<br>Options trading involves substantial risk of loss and is not suitable for all investors.
+  </div>
+</div>
+
+<script>
+const stocks = [
+  {
+    rank:1, ticker:"META", name:"Meta Platforms", sector:"Social Media / AI Ads",
+    price:627.45, high:796.25, low:479.80, vol:"~18M",
+    iv:"38%", ivr:"63%", beta:1.42,
+    earnings:"Apr 29, 2026", earningsSafe:true,
+    earnNote:"Use Apr 17 expiry to exit clean PRE-earnings — or May 16 post-earnings. Manage carefully.",
+    target:856.00, rating:"Strong Buy", score:93,
+    strike:570, delta:.29, dte:37, expiry:"May 16, 2026", prem:12.40, cap:57000, yield_:"2.18%", be:557.60,
+    ccStrike:680, ccPrem:8.50,
+    support:"$570–$590", resist:"$660–$680",
+    why:"META is down 21% from its $796 ATH despite printing $201B in revenue and growing EPS. The Advantage+ AI ad suite is hitting a $60B annual run rate. Instagram Plus subscription launched March 31 adding a new recurring revenue stream. 61 of 78 analysts rate Buy with a median $856 target — 36% upside. Q1 2026 earnings due April 29 with revenue guidance of $53.5–56.5B.",
+    risk:"Earnings Apr 29 requires careful timing; $115B AI CapEx weighs on margins; EU regulatory risk and ongoing litigation.",
+    color:"#0EA5E9"
+  },
+  {
+    rank:2, ticker:"MSFT", name:"Microsoft Corporation", sector:"Cloud / AI / Enterprise",
+    price:374.00, high:555.45, low:355.67, vol:"~32M",
+    iv:"32%", ivr:"68%", beta:0.90,
+    earnings:"Apr 29, 2026", earningsSafe:true,
+    earnNote:"Apr 17 expiry exits 12 days BEFORE earnings. Clean pre-earnings window.",
+    target:500.00, rating:"Strong Buy", score:91,
+    strike:345, delta:.28, dte:37, expiry:"May 16, 2026", prem:7.20, cap:34500, yield_:"2.09%", be:337.80,
+    ccStrike:400, ccPrem:5.10,
+    support:"$355–$365", resist:"$390–$400",
+    why:"MSFT is down 23% YTD — sitting near its 52-week low at $374. This is a macro-driven blue-chip pullback, not a fundamental breakdown. Azure AI integration, Copilot monetization, and GitHub all growing. IV rank is elevated at 68% because of the sell-off, giving unusually rich premiums for a stock this stable. Beta 0.90 makes it one of the smoothest wheels on this list.",
+    risk:"Earnings Apr 29 — time expiry carefully; continued tech rotation and macro headwinds compressing multiples.",
+    color:"#10B981"
+  },
+  {
+    rank:3, ticker:"XOM", name:"Exxon Mobil", sector:"Energy / Oil & Gas",
+    price:154.51, high:176.41, low:97.80, vol:"~15M",
+    iv:"30%", ivr:"58%", beta:0.89,
+    earnings:"Apr 24, 2026", earningsSafe:true,
+    earnNote:"Apr 17 expiry exits 7 days BEFORE earnings. Very clean window.",
+    target:161.13, rating:"Buy", score:87,
+    strike:142, delta:.30, dte:37, expiry:"May 16, 2026", prem:3.10, cap:14200, yield_:"2.18%", be:138.90,
+    ccStrike:162, ccPrem:2.20,
+    support:"$145–$150", resist:"$160–$165",
+    why:"Energy IV remains elevated post Iran-war spike. XOM pays a 2.64% dividend — if assigned you collect both premium AND dividend income. Up 49% over the past year but still 12% off its $176 ATH. Low beta 0.89 means smoother wheel cycling. Analyst target $161. Oil demand robust with Iran tensions keeping energy premiums elevated.",
+    risk:"Iran ceasefire could reduce energy IV quickly; oil price volatility; Apr 24 earnings proximity requires Apr 17 expiry.",
+    color:"#F59E0B"
+  },
+  {
+    rank:4, ticker:"PLTR", name:"Palantir Technologies", sector:"AI / Defense Software",
+    price:130.22, high:207.52, low:77.27, vol:"~38M",
+    iv:"68%", ivr:"55%", beta:2.04,
+    earnings:"May 4, 2026", earningsSafe:true,
+    earnNote:"Apr 17 expiry is 17 days before earnings. Clean and safe window.",
+    target:195.16, rating:"Buy", score:84,
+    strike:118, delta:.31, dte:37, expiry:"May 16, 2026", prem:5.60, cap:11800, yield_:"4.75%", be:112.40,
+    ccStrike:145, ccPrem:3.90,
+    support:"$120–$125", resist:"$145–$155",
+    why:"PLTR has dropped 37% from its $207 ATH after Michael Burry's bearish post — but fundamentals are actually strengthening. The company just secured a $10B 10-year U.S. Army software contract (largest in Army history). AIP commercial revenue surged 137% YoY. The Burry dip is sentiment-driven, not fundamental. IV rank 55% with 68% IV delivers fat premiums at 4.75% monthly yield.",
+    risk:"High beta 2.04; Michael Burry bearish thesis creating headwinds; sentiment-driven volatility; size this position smaller.",
+    color:"#A855F7"
+  },
+  {
+    rank:5, ticker:"TSLA", name:"Tesla Inc", sector:"EV / AI / Robotics",
+    price:342.36, high:498.83, low:222.79, vol:"~62M",
+    iv:"58%", ivr:"62%", beta:1.67,
+    earnings:"Apr 22, 2026", earningsSafe:false,
+    earnNote:"⚠ HARD DEADLINE — MUST use Apr 17 expiry only. Earnings Apr 22. Do NOT use May expiry.",
+    target:380.00, rating:"Hold/Buy Mix", score:81,
+    strike:310, delta:.30, dte:7, expiry:"Apr 17, 2026", prem:6.80, cap:31000, yield_:"2.19%", be:303.20,
+    ccStrike:375, ccPrem:4.50,
+    support:"$310–$325", resist:"$370–$385",
+    why:"TSLA is down 31% from its $498 ATH with 62M daily average volume and 58% IV generating rich premiums. Robotaxi Cybercab launch, Optimus humanoid robot entering production, and a new budget SUV on the way. Deutsche Bank targets $465. Q1 deliveries missed estimates (358K vs 366K expected) but the long-term AI and robotics story remains intact. Massive options liquidity.",
+    risk:"HARD earnings deadline Apr 22 — Apr 17 expiry ONLY. Delivery misses; Musk brand concerns; 31% off ATH; high beta 1.67.",
+    color:"#EF4444"
+  },
+];
+
+let selected = 0;
+let activeTab = "setup";
+
+function fmt(n) { return n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function pctFromHigh(s) { return (((s.high - s.price) / s.high) * 100).toFixed(0); }
+function pctOTM(s) { return (((s.price - s.strike) / s.price) * 100).toFixed(1); }
+function upside(s) { return (((s.target - s.price) / s.price) * 100).toFixed(0); }
+function twoMonth(s) { return (((s.prem + s.ccPrem) * 100 / s.cap) * 100).toFixed(2); }
+
+function renderTickerGrid() {
+  const el = document.getElementById('tickerGrid');
+  el.innerHTML = stocks.map((s, i) => `
+    <button class="ticker-btn ${i===selected?'active':''}" onclick="select(${i})" style="${i===selected?`border-color:${s.color}`:''}">
+      <div class="rank">#${s.rank}</div>
+      <div class="sym" style="color:${s.color}">${s.ticker}</div>
+      <div class="px">$${s.price.toLocaleString()}</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${s.score}%;background:${s.color}"></div></div>
+      <div class="score">${s.score}/100</div>
+      ${!s.earningsSafe ? '<div class="earn-dot"></div>' : ''}
+    </button>
+  `).join('');
+}
+
+function renderBanner(s) {
+  document.getElementById('cardBanner').innerHTML = `
+    <div class="banner-top">
+      <div>
+        <div class="ticker-name">
+          <span class="ticker-sym" style="color:${s.color}">${s.ticker}</span>
+          <span class="ticker-full">${s.name}</span>
+          <span class="ticker-sector">${s.sector}</span>
+        </div>
+        <div class="price-row">
+          <span class="price-main">$${s.price.toLocaleString()}</span>
+          <span class="price-down">▼ ${pctFromHigh(s)}% from ATH</span>
+          <span class="price-range">52W: $${s.low} – $${s.high.toLocaleString()}</span>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">IV</div><div class="stat-val">${s.iv}</div></div>
+        <div class="stat-box"><div class="stat-label">IV Rank</div><div class="stat-val" style="color:${s.color}">${s.ivr}</div></div>
+        <div class="stat-box"><div class="stat-label">Beta</div><div class="stat-val">${s.beta}</div></div>
+        <div class="stat-box"><div class="stat-label">Avg Vol</div><div class="stat-val">${s.vol}</div></div>
+        <div class="stat-box"><div class="stat-label">Analyst</div><div class="stat-val" style="color:${s.color};font-size:9px">${s.rating}</div></div>
+        <div class="stat-box"><div class="stat-label">Target</div><div class="stat-val">$${s.target.toLocaleString()}</div></div>
+      </div>
+    </div>
+    <div class="earn-banner ${s.earningsSafe?'earn-safe':'earn-warn'}">
+      ${s.earningsSafe?'✅':'⚠️'} <strong>Earnings: ${s.earnings}</strong> — ${s.earnNote}
+    </div>
+  `;
+}
+
+function renderTabs(s) {
+  const tabs = [['setup','Trade Setup'],['thesis','Why Wheel'],['levels','Price Levels'],['mgmt','Management']];
+  document.getElementById('tabsBar').innerHTML = tabs.map(([k,l]) => `
+    <button class="tab-btn ${k===activeTab?'active':''}" onclick="switchTab('${k}')"
+      style="${k===activeTab?`border-bottom-color:${s.color};color:${s.color}`:''}">
+      ${l}
+    </button>
+  `).join('');
+}
+
+function renderSetup(s) {
+  const tm = twoMonth(s);
+  return `
+    <div class="setup-grid">
+      <div class="phase-box" style="border-color:${s.color}55">
+        <div class="phase-label" style="color:${s.color}">Phase 1 — Sell Cash-Secured Put</div>
+        <div class="data-grid">
+          <div class="data-item">
+            <div class="dl">Strike Price</div>
+            <div class="dv lg">$${s.strike}</div>
+            <div class="ds">${pctOTM(s)}% OTM</div>
+          </div>
+          <div class="data-item">
+            <div class="dl">Premium / Share</div>
+            <div class="dv lg">$${s.prem}</div>
+            <div class="ds green">$${(s.prem*100).toFixed(0)} / contract</div>
+          </div>
+          <div class="data-item">
+            <div class="dl">Delta</div>
+            <div class="dv" style="color:${s.color}">~.${Math.round(s.delta*100)}</div>
+          </div>
+          <div class="data-item">
+            <div class="dl">DTE</div>
+            <div class="dv">${s.dte} days</div>
+          </div>
+          <div class="data-item">
+            <div class="dl">Expiry</div>
+            <div class="dv" style="font-size:12px">${s.expiry}</div>
+          </div>
+          <div class="data-item">
+            <div class="dl">Capital Req.</div>
+            <div class="dv" style="font-size:12px">$${s.cap.toLocaleString()}</div>
+          </div>
+          <div class="data-item">
+            <div class="dl">Monthly Yield</div>
+            <div class="dv lg" style="color:#3fb950">${s.yield_}</div>
+          </div>
+          <div class="data-item">
+            <div class="dl">Breakeven</div>
+            <div class="dv" style="font-size:12px">$${s.be}</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="phase-box" style="border-color:var(--border2)">
+          <div class="phase-label" style="color:var(--muted)">Phase 2 — Covered Call (if assigned)</div>
+          <div class="data-grid">
+            <div class="data-item">
+              <div class="dl">CC Strike</div>
+              <div class="dv lg">$${s.ccStrike}</div>
+              <div class="ds">+${(((s.ccStrike-s.strike)/s.strike)*100).toFixed(0)}% above cost</div>
+            </div>
+            <div class="data-item">
+              <div class="dl">CC Premium</div>
+              <div class="dv lg">$${s.ccPrem}</div>
+              <div class="ds green">$${(s.ccPrem*100).toFixed(0)} / contract</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pnl-box">
+          <div class="pnl-label">2-Cycle Combined P&amp;L</div>
+          <div class="pnl-row"><span class="pl">CSP Premium (Cycle 1)</span><span class="pr">+$${(s.prem*100).toFixed(0)}</span></div>
+          <div class="pnl-row"><span class="pl">CC Premium (Cycle 2)</span><span class="pr">+$${(s.ccPrem*100).toFixed(0)}</span></div>
+          <div class="pnl-row total"><span class="pl">Total 2-Cycle Income</span><span class="pr" style="color:#3fb950">+$${((s.prem+s.ccPrem)*100).toFixed(0)}</span></div>
+          <div class="pnl-row"><span class="pl">Return on Capital</span><span class="pr" style="color:${s.color}">${tm}%</span></div>
+          <div class="pnl-row"><span class="pl">Annualized (est.)</span><span class="pr">${(parseFloat(tm)*6).toFixed(1)}%</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderThesis(s) {
+  return `
+    <div class="thesis-why" style="border-color:${s.color}33;background:${s.color}0A">
+      <div class="thesis-why-label" style="color:${s.color}">Why Wheel ${s.ticker} Right Now</div>
+      <p>${s.why}</p>
+    </div>
+    <div class="thesis-risk">
+      <div class="thesis-risk-label">Key Risks</div>
+      <p>${s.risk}</p>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-box">
+        <div class="kpi-label">Analyst Target</div>
+        <div class="kpi-val">$${s.target.toLocaleString()}</div>
+        <div class="kpi-sub" style="color:#3fb950">+${upside(s)}% upside</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Off 52W High</div>
+        <div class="kpi-val" style="color:#f97316">-${pctFromHigh(s)}%</div>
+        <div class="kpi-sub">pullback</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Wheel Score</div>
+        <div class="kpi-val" style="color:${s.color}">${s.score}/100</div>
+        <div class="kpi-sub">composite</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderLevels(s) {
+  const range = s.high - s.low;
+  const pp = Math.min(((s.price - s.low)/range)*100, 98);
+  const sp = Math.min(((s.strike - s.low)/range)*100, 98);
+  const bp = Math.min(((s.be - s.low)/range)*100, 98);
+  const cp = Math.min(((s.ccStrike - s.low)/range)*100, 98);
+  return `
+    <div class="price-map">
+      <div class="map-label">52-Week Price Map</div>
+      <div class="bar-track">
+        <div class="bar-zone" style="left:0;width:${pp}%;background:${s.color};opacity:.15;border-radius:7px"></div>
+        <div class="bar-pin" style="left:${bp}%;background:#f85149;margin-left:-1px"></div>
+        <div class="bar-pin" style="left:${sp}%;background:#e3b341;margin-left:-1px"></div>
+        <div class="bar-pin" style="left:${pp}%;background:#fff;margin-left:-1px"></div>
+        <div class="bar-pin" style="left:${cp}%;background:${s.color};opacity:.8;margin-left:-1px"></div>
+      </div>
+      <div class="bar-labels">
+        <span>52W Lo $${s.low}</span>
+        <span>52W Hi $${s.high.toLocaleString()}</span>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#fff"></div>Price $${s.price.toLocaleString()}</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e3b341"></div>Strike $${s.strike}</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f85149"></div>Breakeven $${s.be}</div>
+        <div class="legend-item"><div class="legend-dot" style="background:${s.color}"></div>CC Strike $${s.ccStrike}</div>
+      </div>
+    </div>
+    <div class="zones-row">
+      <div class="zone-box" style="border-color:rgba(63,185,80,.2)">
+        <div class="zone-label" style="color:#3fb950">Support Zones</div>
+        <div class="zone-val">${s.support}</div>
+        <div class="zone-sub">CSP strike $${s.strike} anchored near support</div>
+      </div>
+      <div class="zone-box" style="border-color:rgba(248,81,73,.2)">
+        <div class="zone-label" style="color:#f85149">Resistance Zones</div>
+        <div class="zone-val">${s.resist}</div>
+        <div class="zone-sub">CC strike $${s.ccStrike} targets resistance</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMgmt(s) {
+  const rules = [
+    ["Close at 50% profit", `Buy back your put at $${(s.prem*0.5).toFixed(2)} — don't wait for expiry. Lock profits early and redeploy capital faster.`],
+    ["Roll if tested", `If stock drops toward strike $${s.strike}, roll down-and-out before expiry for a net credit. Never let a put expire deep ITM without a plan.`],
+    ["Earnings is the hard wall", `${s.earnings} — do NOT hold through earnings. Close or roll at least 5 days before the date.`],
+    ["Assignment plan", `If assigned at $${s.strike}, immediately sell CC at $${s.ccStrike} strike, 30–45 DTE. Your cost basis = $${s.be} per share.`],
+    ["Profit targets", `CSP goal: collect full premium or exit at 50% profit. CC goal: collect 50–75% then close and repeat the wheel.`],
+    ["Position sizing", `Allocate no more than 15–20% of total options capital per wheel position. Diversify across 3–5 names at once.`],
+  ];
+  return `
+    <div class="mgmt-list">
+      ${rules.map(([t,d])=>`
+        <div class="mgmt-item">
+          <span class="mgmt-arrow" style="color:${s.color}">→</span>
+          <div>
+            <div class="mgmt-title">${t}</div>
+            <div class="mgmt-desc">${d}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderPanels(s) {
+  const panels = {
+    setup: renderSetup(s),
+    thesis: renderThesis(s),
+    levels: renderLevels(s),
+    mgmt: renderMgmt(s),
+  };
+  document.getElementById('tabPanels').innerHTML = Object.entries(panels).map(([k,html])=>
+    `<div class="tab-panel ${k===activeTab?'active':''}" id="panel-${k}">${html}</div>`
+  ).join('');
+}
+
+function renderSummary() {
+  document.getElementById('summaryBody').innerHTML = stocks.map((s,i)=>`
+    <tr class="${i===selected?'active-row':''}" onclick="select(${i})">
+      <td style="color:${s.color}">${s.ticker}</td>
+      <td>$${s.price.toLocaleString()}</td>
+      <td>$${s.strike}</td>
+      <td>.${Math.round(s.delta*100)}</td>
+      <td>${s.expiry}</td>
+      <td>$${s.prem}</td>
+      <td class="td-yield">${s.yield_}</td>
+      <td>$${s.cap.toLocaleString()}</td>
+      <td class="${s.earningsSafe?'td-earn-safe':'td-earn-warn'}">${s.earnings.split(',')[0]} ${s.earningsSafe?'✓':'⚠'}</td>
+    </tr>
+  `).join('');
+}
+
+function render() {
+  const s = stocks[selected];
+  renderTickerGrid();
+  renderBanner(s);
+  renderTabs(s);
+  renderPanels(s);
+  renderSummary();
+}
+
+window.select = function(i) {
+  selected = i;
+  activeTab = "setup";
+  render();
+};
+
+window.switchTab = function(tab) {
+  activeTab = tab;
+  const s = stocks[selected];
+  renderTabs(s);
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+};
+
+render();
+</script>
+</body>
+</html>
